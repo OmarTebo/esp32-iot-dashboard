@@ -5,7 +5,7 @@
 #include <string.h> // for memset
 
 // Define the global latest_reading here
-struct reading latest_reading = {0.0f, 0.0f};
+struct reading latest_reading = {25.0f, 60.0f}; // Initialize with default values for testing
 
 struct Server server_constructor(
     int domain,
@@ -22,7 +22,7 @@ struct Server server_constructor(
     server.domain = domain;
     server.service = service;
     server.protocol = protocol;
-    server.interfrace = interface;
+    server.interface = interface;
     server.port = port;
     server.backlog = backlog;
 

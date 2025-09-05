@@ -23,17 +23,46 @@ void handle_get_data(int client_socket) {
     write(client_socket, body, strlen(body));
 }
 
-// Handle incoming POST from ESP32 (very basic JSON parsing)
+// Handle incoming POST from ESP32 (improved JSON parsing)
 void handle_post_dht(int client_socket, const char *request_body) {
-    // Naive parsing — expects: {"temperature": XX, "humidity": YY}
-    const char *t_ptr = strstr(request_body, "\"temperature\"");
-    const char *h_ptr = strstr(request_body, "\"humidity\"");
-
-    if (t_ptr) {
-        latest_reading.temperature = atof(strchr(t_ptr, ':') + 1);
+    printf("Received POST body: %s\n", request_body);
+    
+    // Improved JSON parsing - look for the actual values
+    float temp = 0.0f, hum = 0.0f;
+    int parsed = 0;
+    
+    // Find temperature value
+    const char *temp_start = strstr(request_body, "\"temperature\":");
+    if (temp_start) {
+        temp_start = strchr(temp_start, ':');
+        if (temp_start) {
+            temp_start++; // move past ':'
+            // Skip whitespace
+            while (*temp_start == ' ' || *temp_start == '\t') temp_start++;
+            temp = atof(temp_start);
+            parsed++;
+        }
     }
-    if (h_ptr) {
-        latest_reading.humidity = atof(strchr(h_ptr, ':') + 1);
+    
+    // Find humidity value
+    const char *hum_start = strstr(request_body, "\"humidity\":");
+    if (hum_start) {
+        hum_start = strchr(hum_start, ':');
+        if (hum_start) {
+            hum_start++; // move past ':'
+            // Skip whitespace
+            while (*hum_start == ' ' || *hum_start == '\t') hum_start++;
+            hum = atof(hum_start);
+            parsed++;
+        }
+    }
+    
+    if (parsed == 2) {
+        latest_reading.temperature = temp;
+        latest_reading.humidity = hum;
+        printf("Updated readings - Temp: %.2f, Humidity: %.2f\n", temp, hum);
+    } else {
+        printf("Failed to parse JSON properly. Parsed %d values\n", parsed);
     }
 
     const char *body = "{\"status\":\"ok\"}";

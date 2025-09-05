@@ -11,7 +11,7 @@ struct Server
     int domain;
     int service;
     int protocol;
-    unsigned long interfrace; // small typo in original — "interface"
+    unsigned long interface; // fixed typo from "interfrace"
     int port;
     int backlog;
 
